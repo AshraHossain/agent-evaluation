@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Added a multi-stage `Dockerfile` (slim runtime image for the `agenteval` CLI and a test stage for running the test suite) with a `docker` CI job that builds both stages and smoke-tests the CLI.
+- Added unit tests for `BaseEvaluator`, the `CanonicalEvaluator` prompt-generation methods, `Plan._run_test`/`Plan._run_concurrent`, CLI directory validation, `Conversation`, and the markdown summary, raising coverage to 99% with a `fail_under = 95` coverage gate.
+- Added documentation for running Agent Evaluation in a virtual environment and in Docker (with mounted `~/.aws` or environment-variable credentials).
+
+### Fixed
+- Fixed Windows compatibility: `setup.py` now reads project files as UTF-8, Jinja template names use forward slashes (loading previously failed with `TemplateNotFound` on Windows), and the markdown summary is written as UTF-8.
+- Fixed `test_run_tests_failed` raising a duplicate `TestFailureError` class that the CLI never caught, which left the CLI failure path untested.
+
 ## [0.4.1]
 
 - Fix broken module imports for `BedrockModelConfig` and `BedrockRequestHandler`.

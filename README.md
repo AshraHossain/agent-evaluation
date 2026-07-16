@@ -18,6 +18,25 @@ Internally, Agent Evaluation implements an LLM agent (evaluator) that will orche
 - Define [hooks](https://awslabs.github.io/agent-evaluation/hooks/) to perform additional tasks such as integration testing.
 - Can be incorporated into CI/CD pipelines to expedite the time to delivery while maintaining the stability of agents in production environments.
 
+## 🚀 Quick start
+
+Run in a virtual environment:
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
+pip install agent-evaluation
+agenteval --help
+```
+
+Or in Docker (mount your test plan directory to `/eval` and provide AWS credentials via a read-only `~/.aws` mount or `-e AWS_*` environment variables):
+
+```bash
+docker build -t agenteval .
+docker run --rm -v ~/.aws:/root/.aws:ro -v "$PWD":/eval agenteval run
+```
+
+See the [installation guide](https://awslabs.github.io/agent-evaluation/installation/) for details.
+
 ## 📚 Documentation
 
 To get started, please visit the full documentation [here](https://awslabs.github.io/agent-evaluation/). To contribute, please refer to [CONTRIBUTING.md](./CONTRIBUTING.md)
