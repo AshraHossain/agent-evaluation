@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import logging
-import os
 import re
 from typing import Tuple
 
@@ -28,7 +27,7 @@ _PROMPT_TEMPLATE_NAMES = [
 # enable backwards-compatible StrEnum
 try:
     from enum import StrEnum
-except ImportError:
+except ImportError:  # pragma: no cover - only reachable on Python < 3.11
     from enum import Enum
 
     class StrEnum(str, Enum):
@@ -65,17 +64,14 @@ class CanonicalEvaluator(BaseEvaluator):
         """Initialize the evaluator."""
         super().__init__(**kwargs)
 
+        # Jinja template names always use forward slashes, regardless of OS
         self._prompt_template_map = {
             name: {
                 "system": jinja_env.get_template(
-                    os.path.join(
-                        _PROMPT_TEMPLATE_ROOT, _SYSTEM_PROMPT_DIR, f"{name}.jinja"
-                    )
+                    f"{_PROMPT_TEMPLATE_ROOT}/{_SYSTEM_PROMPT_DIR}/{name}.jinja"
                 ),
                 "prompt": jinja_env.get_template(
-                    os.path.join(
-                        _PROMPT_TEMPLATE_ROOT, _RUNTIME_PROMPT_DIR, f"{name}.jinja"
-                    )
+                    f"{_PROMPT_TEMPLATE_ROOT}/{_RUNTIME_PROMPT_DIR}/{name}.jinja"
                 ),
             }
             for name in _PROMPT_TEMPLATE_NAMES

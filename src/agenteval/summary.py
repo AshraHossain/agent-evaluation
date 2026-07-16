@@ -36,7 +36,8 @@ def create_markdown_summary(
     Returns:
         None
     """
-    template = jinja_env.get_template(os.path.join(_TEMPLATE_ROOT, _TEMPLATE_FILE_NAME))
+    # Jinja template names always use forward slashes, regardless of OS
+    template = jinja_env.get_template(f"{_TEMPLATE_ROOT}/{_TEMPLATE_FILE_NAME}")
     summary_path = os.path.join(work_dir, os.path.splitext(_TEMPLATE_FILE_NAME)[0])
 
     metrics = {"pass_rate": calculate_pass_rate_metric(pass_count, num_tests)}
@@ -49,5 +50,5 @@ def create_markdown_summary(
 
 
 def _write_summary(path: str, summary: str):
-    with open(path, "w+") as f:
+    with open(path, "w+", encoding="utf-8") as f:
         f.write(summary)
