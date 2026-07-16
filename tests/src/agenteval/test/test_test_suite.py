@@ -1,5 +1,6 @@
 import pytest
 from agenteval.test import test_suite
+from pydantic import ValidationError
 
 test_config = {
     "test_1": {
@@ -24,6 +25,10 @@ class TestTestSuite:
         assert suite.num_tests == 3
         assert suite.tests[0].max_turns == test_suite.defaults.MAX_TURNS
         assert suite.tests[1].max_turns == 5
+
+    def test_load_duplicate_names(self):
+        with pytest.raises(ValidationError, match="Test names must be unique"):
+            test_suite.TestSuite.load(test_config, filter="test_1,test_1")
 
     def test_load_with_filter(self):
         suite = test_suite.TestSuite.load(test_config, filter="test_2,test_3")

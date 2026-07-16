@@ -178,6 +178,75 @@ class TestCanonical:
         assert mock_generate_test_status.call_count == 2
         assert mock_generate_user_response.call_count == 1
 
+    def test_generate_initial_prompt(self, mocker, evaluator_fixture):
+        mock_generate = mocker.patch.object(evaluator_fixture, "_generate")
+        mock_generate.return_value = ("test initial prompt", "test reasoning")
+
+        result = evaluator_fixture._generate_initial_prompt()
+
+        assert result == "test initial prompt"
+        assert mock_generate.call_args.kwargs["output_xml_element"] == "initial_prompt"
+
+    def test_generate_user_response(self, mocker, evaluator_fixture):
+        mock_generate = mocker.patch.object(evaluator_fixture, "_generate")
+        mock_generate.return_value = ("test user response", "test reasoning")
+
+        result = evaluator_fixture._generate_user_response()
+
+        assert result == "test user response"
+        assert mock_generate.call_args.kwargs["output_xml_element"] == "user_response"
+
+    def test_generate_test_status(self, mocker, evaluator_fixture):
+        mock_generate = mocker.patch.object(evaluator_fixture, "_generate")
+        mock_generate.return_value = ("A", "test reasoning")
+
+        result = evaluator_fixture._generate_test_status()
+
+        assert result == "A"
+        assert mock_generate.call_args.kwargs["output_xml_element"] == "category"
+
+    def test_generate_evaluation(self, mocker, evaluator_fixture):
+        mock_generate = mocker.patch.object(evaluator_fixture, "_generate")
+        mock_generate.return_value = ("B", "test reasoning")
+
+        result = evaluator_fixture._generate_evaluation()
+
+        assert result == ("B", "test reasoning")
+        assert mock_generate.call_args.kwargs["output_xml_element"] == "category"
+
+    def test_invoke_target(self, mocker, evaluator_fixture, target_fixture):
+        target_fixture.invoke.return_value = mocker.MagicMock(
+            response="agent response", data={"key": "value"}
+        )
+
+        result = evaluator_fixture._invoke_target("user input")
+
+        assert result == "agent response"
+        target_fixture.invoke.assert_called_once_with("user input")
+
+    def test_run_single_turn_fail(self, mocker, evaluator_fixture):
+        mocker.patch.object(evaluator_fixture, "_invoke_target")
+
+        mock_generate_test_status = mocker.patch.object(
+            evaluator_fixture, "_generate_test_status"
+        )
+        mock_generate_test_status.return_value = (
+            evaluator.TestStatusCategories.ALL_STEPS_ATTEMPTED.value
+        )
+
+        mock_generate_evaluation = mocker.patch.object(
+            evaluator_fixture, "_generate_evaluation"
+        )
+        mock_generate_evaluation.return_value = (
+            evaluator.EvaluationCategories.NOT_ALL_EXPECTED_RESULTS_OBSERVED.value,
+            "test reasoning",
+        )
+
+        result = evaluator_fixture.evaluate()
+
+        assert result.passed is False
+        assert result.result == evaluator.Results.NOT_ALL_EXPECTED_RESULTS_OBSERVED.value
+
     def test_run_max_turns_exceeded(self, mocker, evaluator_fixture):
         mocker.patch.object(evaluator_fixture, "_invoke_target")
 

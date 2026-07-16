@@ -70,3 +70,21 @@ class TestBedrockKnowledgebaseTarget:
         assert response.response == self._GENERATED_TEXT
         assert bedrock_knowledgebase_fixture._session_id == self._SESSION_ID
         assert len(response.data.get("bedrock_knowledgebase_citations")) == 2
+
+    def test_invoke_reuses_session(self, mocker, bedrock_knowledgebase_fixture):
+        mock_retrieve_and_generate = mocker.patch.object(
+            bedrock_knowledgebase_fixture.boto3_client, "retrieve_and_generate"
+        )
+        mock_retrieve_and_generate.return_value = {
+            "citations": [],
+            "output": {"text": self._GENERATED_TEXT},
+            "sessionId": self._SESSION_ID,
+        }
+
+        bedrock_knowledgebase_fixture.invoke("first prompt")
+        bedrock_knowledgebase_fixture.invoke("second prompt")
+
+        assert (
+            mock_retrieve_and_generate.call_args.kwargs["sessionId"]
+            == self._SESSION_ID
+        )

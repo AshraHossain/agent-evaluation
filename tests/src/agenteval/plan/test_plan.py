@@ -1,7 +1,9 @@
 import os
 
-from src.agenteval.plan import plan
 import pytest
+import yaml
+
+from src.agenteval.plan import plan
 
 
 config = {
@@ -115,6 +117,42 @@ class TestPlan:
 
         with pytest.raises(plan.TestFailureError):
             plan_fixture.run(False, None, None, None)
+
+    def test_load_from_yaml_file(self, tmp_path):
+        with open(os.path.join(tmp_path, plan._DEFAULT_PLAN_FILE_NAME), "w") as stream:
+            yaml.safe_dump(config, stream)
+
+        test_plan = plan.Plan.load(plan_dir=str(tmp_path))
+
+        assert test_plan.config == config
+
+    def test_run_test(self, mocker, plan_fixture):
+        plan_fixture._setup_run(None, None, None)
+
+        mocker.patch.object(plan.TargetFactory, "create")
+        mock_evaluator_create = mocker.patch.object(plan.EvaluatorFactory, "create")
+        mock_evaluator = mock_evaluator_create.return_value
+        mock_evaluator.run.return_value = mocker.MagicMock(passed=True)
+        mock_evaluator.input_token_count = 5
+        mock_evaluator.output_token_count = 7
+
+        plan_fixture._progress = mocker.MagicMock()
+        plan_fixture._tracker = 0
+
+        test = plan_fixture._test_suite.tests[0]
+        plan_fixture._run_test(test)
+
+        assert plan_fixture._pass_count == 1
+        assert plan_fixture._results[test.name].passed is True
+        assert plan_fixture._evaluator_input_token_counts == [5]
+        assert plan_fixture._evaluator_output_token_counts == [7]
+
+    def test_run_concurrent_propagates_exception(self, mocker, plan_fixture):
+        plan_fixture._setup_run(None, None, None)
+        mocker.patch.object(plan_fixture, "_run_test", side_effect=ValueError("boom"))
+
+        with pytest.raises(ValueError):
+            plan_fixture._run_concurrent()
 
     def test_run_concurrent(self, mocker, plan_fixture):
         mock_thread_pool_executor = mocker.patch.object(

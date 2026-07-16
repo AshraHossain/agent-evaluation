@@ -1,9 +1,11 @@
 import yaml
 from click.testing import CliRunner
 
+# cli.py catches the exception imported via the installed "agenteval" package,
+# so the test must raise that same class (not the "src.agenteval" duplicate).
+from agenteval.plan.exceptions import TestFailureError
 from src.agenteval import cli
 from src.agenteval.plan.plan import _DEFAULT_PLAN_FILE_NAME
-from src.agenteval.plan.exceptions import TestFailureError
 
 runner = CliRunner()
 
@@ -42,3 +44,19 @@ def test_run_tests_failed(mocker):
 
     result = runner.invoke(cli.cli, ["run"])
     assert result.exit_code == cli.ExitCode.TESTS_FAILED.value
+
+
+def test_run_plan_dir_not_a_directory():
+    result = runner.invoke(cli.cli, ["run", "--plan-dir", "not-a-real-directory"])
+
+    assert result.exit_code != 0
+    assert "is not a directory" in result.output
+
+
+def test_run_plan_dir_no_permissions(mocker, tmp_path):
+    mocker.patch.object(cli.os, "access", return_value=False)
+
+    result = runner.invoke(cli.cli, ["run", "--plan-dir", str(tmp_path)])
+
+    assert result.exit_code != 0
+    assert "No read/write permissions" in result.output

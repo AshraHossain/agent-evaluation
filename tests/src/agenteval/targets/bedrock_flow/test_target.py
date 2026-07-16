@@ -60,3 +60,17 @@ class TestBedrockFlowTarget:
                 {"some garbage": "or other"},
             ],
         }
+
+    def test_invoke_error_event(self, mocker, bedrock_flow_fixture):
+        mock_invoke_flow = mocker.patch.object(
+            bedrock_flow_fixture.boto3_client, "invoke_flow"
+        )
+
+        mock_invoke_flow.return_value = {
+            "responseStream": [
+                {"internalServerException": {"message": "something broke"}},
+            ]
+        }
+
+        with pytest.raises(ValueError):
+            bedrock_flow_fixture.invoke("test prompt")
