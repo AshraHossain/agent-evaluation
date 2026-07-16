@@ -28,3 +28,19 @@ jobs:
           run: bandit -r src/
         - name: pip-audit
           run: pip-audit -r requirements.txt
+    docker:
+        runs-on: ubuntu-latest
+        steps:
+        - uses: actions/checkout@v4
+        - name: Build test image
+          run: docker build --target test -t agenteval:test .
+        - name: Run tests in container
+          run: docker run --rm agenteval:test
+        - name: Build runtime image
+          run: docker build -t agenteval:latest .
+        - name: Smoke test CLI
+          run: |
+            docker run --rm agenteval:latest --help
+            docker run --rm --entrypoint python agenteval:latest -c "from agenteval import jinja_env; jinja_env.get_template('summary/agenteval_summary.md.jinja')"
+            docker run --rm -v ${{ github.workspace }}:/eval agenteval:latest init
+            test -f agenteval.yml

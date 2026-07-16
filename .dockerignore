@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+.vscode
+.idea
+docs
+samples
+**/__pycache__
+*.egg-info
+.pytest_cache
+.coverage*
+htmlcov
+junit
+coverage.xml
+Dockerfile
+.dockerignore
+CLAUDE.md
