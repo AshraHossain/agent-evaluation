@@ -50,11 +50,24 @@ Contributions via pull requests are much appreciated. Before sending us a pull r
 
 ### Getting Started
 
-We recommend installing the package locally in editable mode for ease of development. To install the package in editable mode along with the development depedencies, run the following:
+Development setup uses [UV](https://docs.astral.sh/uv/) — `pyproject.toml`
+(`[project]` table) is the source of truth for dependencies, with `uv.lock`
+pinning them:
+
+```bash
+uv sync --extra dev
+```
+
+Prefer plain pip? Editable install with dev dependencies still works
+against the same `pyproject.toml`:
 
 ```bash
 pip install -e ".[dev]"
 ```
+
+See [PLANNING.md](PLANNING.md) for an architecture and AWS-integration
+summary before diving into `src/agenteval/`, and [CLAUDE.md](CLAUDE.md) for
+the full command reference used by AI coding assistants working in this repo.
 
 #### Linting/Formatting
 
@@ -67,7 +80,7 @@ The tools below are used for linting and formatting the codebase.
 To check for linting and formatting issues, you can run the following:
 
 ```bash
-flake8 src/ &&  black --check src/ && isort src/ --check --diff
+uv run flake8 src/ && uv run black --check src/ && uv run isort src/ --check --diff
 ```
 
 #### Testing
@@ -75,7 +88,7 @@ flake8 src/ &&  black --check src/ && isort src/ --check --diff
 This project uses [pytest](https://docs.pytest.org/en/8.2.x/) for unit testing, which you can invoke using the following:
 
 ```bash
-python -m pytest .
+uv run pytest .
 ```
 
 #### Testing against CLI path

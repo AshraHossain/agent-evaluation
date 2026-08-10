@@ -37,6 +37,41 @@ docker run --rm -v ~/.aws:/root/.aws:ro -v "$PWD":/eval agenteval run
 
 See the [installation guide](https://awslabs.github.io/agent-evaluation/installation/) for details.
 
+## 🧩 Framework
+
+This fork (`AshraHossain/agent-evaluation`, remote `mine`) follows the
+**SuperClaude Framework** structure on top of AWS Labs' upstream project
+(remote `origin`, never pushed to as part of this work): see
+[PLANNING.md](PLANNING.md) for an architecture and AWS-integration summary
+(a companion to `CLAUDE.md`, not a replacement for it), [TASK.md](TASK.md)
+for this fork's local migration backlog, and [plugins/README.md](plugins/README.md)
+for this project's actual extension points (custom targets, hooks — it
+has no plugin registry). This project remains **Apache 2.0 licensed open
+source**; the Framework structure is additive local tooling and does not
+change licensing, ownership, or upstream contribution flow.
+
+## 🏗️ Architecture
+
+See [PLANNING.md](PLANNING.md) for a quick-orientation summary of the
+execution flow (`cli.py` → `Plan.load()` → `Plan.run()` → evaluator
+conversation loop → summary/trace output) and AWS integration points
+(targets, evaluators, model configs, hooks). The canonical, most detailed
+architecture reference remains [CLAUDE.md](CLAUDE.md) and the
+[full documentation site](https://awslabs.github.io/agent-evaluation/).
+
+## 🛠️ Development
+
+Contributor setup uses [UV](https://docs.astral.sh/uv/)
+(`pyproject.toml` + `uv.lock`):
+
+```bash
+uv sync --extra dev
+uv run pytest
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full development workflow,
+linting, and PR process.
+
 ## 📚 Documentation
 
 To get started, please visit the full documentation [here](https://awslabs.github.io/agent-evaluation/). To contribute, please refer to [CONTRIBUTING.md](./CONTRIBUTING.md)

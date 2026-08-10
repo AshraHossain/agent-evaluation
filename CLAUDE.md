@@ -6,29 +6,44 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Agent Evaluation (`agenteval`) is a Python framework for testing virtual agents. An LLM "evaluator" (running on Amazon Bedrock) orchestrates multi-turn conversations with a "target" agent (Bedrock Agent, Q Business, SageMaker endpoint, Lex V2, etc.) and judges whether expected results were observed. Package source lives in `src/agenteval/`; the CLI entry point is `agenteval` (`src/agenteval/cli.py`).
 
+This fork (`AshraHossain/agent-evaluation`, remote `mine`) also carries a
+**SuperClaude Framework** structure layered on top of AWS Labs' upstream
+project (remote `origin`) — see [PLANNING.md](PLANNING.md) for an
+architecture/AWS-integration summary that complements this file, and
+[TASK.md](TASK.md) for this fork's local migration backlog. This file
+remains the canonical, most detailed dev-agent reference. The project is
+Apache 2.0 licensed open source (see [LICENSE](LICENSE)); the Framework
+docs are additive local tooling and do not change that.
+
 ## Commands
 
+Dependency management is UV-based (`pyproject.toml` + `uv.lock`):
+
 ```bash
-# Setup (editable install with dev dependencies)
-pip install -e ".[dev]"
+# Setup (UV — installs dev extras: pytest, flake8, black, isort, bandit, mkdocs, ...)
+uv sync --extra dev
 
 # Lint/format (all three run in CI; black and isort exclude tests/)
-flake8 src/ && black --check src/ && isort src/ --check --diff
+uv run flake8 src/ && uv run black --check src/ && uv run isort src/ --check --diff
 
 # Run all tests
-python -m pytest .
+uv run pytest .
 
 # Run a single test file / test
-python -m pytest tests/src/agenteval/plan/test_plan.py
-python -m pytest tests/src/agenteval/plan/test_plan.py::test_name
+uv run pytest tests/src/agenteval/plan/test_plan.py
+uv run pytest tests/src/agenteval/plan/test_plan.py::test_name
 
 # Security checks (also run in CI)
-bandit -r src/
-pip-audit -r requirements.txt
+uv run bandit -r src/
+uv run pip-audit -r requirements.txt
 
 # Docs (MkDocs Material)
-mkdocs serve
+uv run mkdocs serve
 ```
+
+Prefer plain pip? `pip install -e ".[dev]"` and `python -m pytest .` still
+work against the same `pyproject.toml` — CI itself still installs via pip
+(see TASK.md's "out of scope" notes).
 
 CLI usage: `agenteval init` scaffolds an `agenteval.yml` test plan; `agenteval run` executes it (exit code 1 = tests failed, 2 = plan already exists).
 
