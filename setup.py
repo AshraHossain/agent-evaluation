@@ -1,55 +1,12 @@
-import os
-from distutils.core import setup
+"""Back-compat shim for tools that still invoke `python setup.py`.
 
-from setuptools import find_packages
+All package metadata (name, version, dependencies, entry points,
+classifiers, etc.) is declared in pyproject.toml under [project], which is
+the source of truth as of the UV migration. Keeping any of those fields
+here too would make setuptools error out on duplicate static/dynamic
+metadata, so this file intentionally does nothing but call setup().
+"""
 
-DIST_NAME = "agent-evaluation"
-VERSION = "0.4.1"
-DESCRIPTION = "A generative AI-powered framework for testing virtual agents."
-AUTHOR = "Amazon Web Services"
-EMAIL = "agent-evaluation-oss-core-team@amazon.com"
-URL = "https://awslabs.github.io/agent-evaluation/"
-PACKAGE_DIR = "src"
-REQUIRES_PYTHON = ">=3.10"
-PACKAGE_DATA = {
-    "": [
-        "templates/**/*",
-    ],
-}
+from setuptools import setup
 
-
-def read(fname):
-    with open(os.path.join(os.path.dirname(__file__), fname), encoding="utf-8") as f:
-        return f.read()
-
-
-setup(
-    name=DIST_NAME,
-    version=VERSION,
-    packages=find_packages(where=PACKAGE_DIR),
-    package_dir={"": PACKAGE_DIR},
-    package_data=PACKAGE_DATA,
-    description=DESCRIPTION,
-    long_description=read("README.md"),
-    long_description_content_type="text/markdown",
-    python_requires=REQUIRES_PYTHON,
-    install_requires=read("requirements.txt").splitlines(),
-    extras_require={"dev": read("requirements-dev.txt").splitlines()},
-    entry_points={"console_scripts": ["agenteval=agenteval.cli:cli"]},
-    author=AUTHOR,
-    author_email=EMAIL,
-    url=URL,
-    license="Apache 2.0",
-    classifiers=[
-        "Development Status :: 4 - Beta",
-        "Intended Audience :: Developers",
-        "Topic :: Utilities",
-        "Topic :: Software Development :: Testing",
-        "License :: OSI Approved :: Apache Software License",
-        "Programming Language :: Python :: 3 :: Only",
-        "Programming Language :: Python :: 3.10",
-        "Programming Language :: Python :: 3.11",
-        "Programming Language :: Python :: 3.12",
-        "Programming Language :: Python :: 3.13",
-    ],
-)
+setup()

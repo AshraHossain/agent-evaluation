@@ -2,6 +2,71 @@
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "agent-evaluation"
+version = "0.4.1"
+description = "A generative AI-powered framework for testing virtual agents."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache 2.0" }
+authors = [
+    { name = "Amazon Web Services", email = "agent-evaluation-oss-core-team@amazon.com" },
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: Utilities",
+    "Topic :: Software Development :: Testing",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "pyyaml~=6.0",
+    "boto3>=1.34.20,<2.0",
+    "click~=8.0",
+    "pydantic>=2.1.0,<3.0",
+    "rich>=13.7.0,<15.0",
+    "jinja2>=3.1.3,<4.0",
+    "jsonpath-ng>=1.6.1,<2.0",
+]
+
+[project.urls]
+Homepage = "https://awslabs.github.io/agent-evaluation/"
+Repository = "https://github.com/awslabs/agent-evaluation"
+
+[project.scripts]
+agenteval = "agenteval.cli:cli"
+
+# Mirrors the single "dev" extra previously assembled from requirements-dev.txt
+# in setup.py (extras_require={"dev": read("requirements-dev.txt").splitlines()}).
+# CI installs this via `pip install '.[dev]'`; `uv sync --extra dev` is the
+# UV-native equivalent.
+[project.optional-dependencies]
+dev = [
+    "flake8",
+    "black",
+    "isort",
+    "pytest",
+    "pytest-cov",
+    "pytest-mock",
+    "mkdocs",
+    "mkdocs-material",
+    "mkdocstrings[python]",
+    "mkdocs-click",
+    "bandit",
+    "pip-audit",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["templates/**/*"]
+
 [tool.coverage.run]
 omit = [
     "tests/*",
